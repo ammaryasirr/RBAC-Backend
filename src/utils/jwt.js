@@ -1,10 +1,15 @@
 const jwt = require('jsonwebtoken')
 
-const generateToken = (userId, role) => {
-    return jwt.sign({ id: userId, role }, process.env.JWT_SECRET, {
-        expiresIn: process.env.JWT_EXPIRES_IN || "7d"
+const accessToken = (userId, role) => {
+    return jwt.sign({ id: userId, role }, process.env.ACCESS_TOKEN, {
+        expiresIn: "15min"
     })
 
 }
+const refreshToken = (userId) =>{
+    return jwt.sign({id:userId}, process.env.REFRESH_TOKEN, {
+        expiresIn: "7d"
+    })
+}
 
-module.exports = {generateToken};
+module.exports = {accessToken, refreshToken};

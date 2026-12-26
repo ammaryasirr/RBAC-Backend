@@ -1,37 +1,85 @@
 const authService = require('../services/auth.service')
 
-const register = async (req, res, next) => {
+const controllerRegisterUser = async (req, res, next) => {
     try {
-        const {user, token} = await authService.registerUser(req.body);
+        const { user } = await authService.registerUser(req.body);
         res.status(201).json({
             success: true,
             message: "User Registered Successful",
-            user, token
+            user
 
-    })
+        })
+        // return user;
+    } catch (error) {
+        next(error)
+    }
+}
+const controllerRegisterAuthor = async (req, res, next) => {
+    try {
+        const { author } = await authService.registerAuthor(req.body);
+        res.status(201).json({
+            success: true,
+            message: "Author Registered Successful",
+            author
+
+        })
+        // return author;
+
     } catch (error) {
         next(error)
     }
 }
 
-const login = async (req, res, next) =>{
-    try{
-        const {user, token } = await authService.loginUser(req.body)
+const controllerUserLogin = async (req, res, next) => {
+    try {
+        const { user, AccessToken, RefreshToken } = await authService.loginUser(req.body)
+        res.cookie("refreshToken", RefreshToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict",
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+            path: "/api/auth"
+        });
         res.status(200).json({
-            success:true,
-            message:"Login SuccessFul",
-            token, user
+            success: true,
+            message: "Login SuccessFul",
+            user, AccessToken, RefreshToken
         })
-    }catch(error){
+    } catch (error) {
+        next(error)
+    }
+}
+const controllerAuthorLogin = async (req, res, next) => {
+    try {
+        const { user, AccessToken, RefreshToken } = await authService.loginAuthor(req.body)
+        res.cookie("refreshToken", RefreshToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict",
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+            path: "/api/auth"
+        });
+        res.status(200).json({
+            success: true,
+            message: "Login SuccessFul",
+            user, AccessToken, RefreshToken
+        })
+    } catch (error) {
         next(error)
     }
 }
 
-const getMe = async (req, res) =>{
+const getMe = async (req, res) => {
     res.status(200).json({
-        sucess:true,
+        sucess: true,
         user: req.user
     })
 }
 
-module.exports = {register, login, getMe}
+module.exports = {
+    controllerRegisterUser,
+    controllerUserLogin,
+    controllerAuthorLogin,
+    getMe,
+    controllerRegisterAuthor
+}

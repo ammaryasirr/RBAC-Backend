@@ -12,12 +12,9 @@ const userSchema = new mongoose.Schema({
 
 
     },
-    username: {
+    penName: {
         type: String,
-        unique: true,
-        sparse: true,
-        lowercase: true,
-        trim: true
+        default: null
     },
     email: {
         type: String,
@@ -38,31 +35,14 @@ const userSchema = new mongoose.Schema({
         enum: ["user", "author", 'admin'],
         default: 'user'
     },
-    Permissions: {
-        type: [String],
-        default: []
-    },
-    isActive: {
-        type: Boolean,
-        default: true
-    },
-    isVerified: {
-        type: Boolean,
-        default: false
-    },
-    avatar: {
-        type: String,
-        default: " ",
-    },
     bio: {
         type: String,
         maxlength: [200, "Bio cannot exceed 200 words"],
-        default: ''
-    },
-    lastLogin: {
-        type: Date,
         default: null
-
+    },
+    phoneNumber: {
+        type: String,
+        default: null
     }
 
 },
@@ -72,17 +52,16 @@ const userSchema = new mongoose.Schema({
 );
 
 userSchema.pre('save', async function () {
-
     if (!this.isModified('password')) return;
     this.password = await bcrypt.hash(this.password, 10)
-
 })
+
 
 userSchema.methods.comparePassword = async function (enterPassword) {
     return bcrypt.compare(enterPassword, this.password)
 }
 
-userSchema.methods.toJSON = function(){
+userSchema.methods.toJSON = function () {
     const user = this.toObject()
     delete user.password;
     delete user.__v;

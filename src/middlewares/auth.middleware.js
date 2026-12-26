@@ -4,6 +4,7 @@ const User = require('../model/user.model');
 const protect = async  (req, res, next) => {
     try{
         const authHeader = req.headers.authorization;
+
         if(!authHeader || !authHeader.startsWith('Bearer ')){
             return res.status(401).json({
                 sucsess: false,
@@ -12,10 +13,10 @@ const protect = async  (req, res, next) => {
         }
 
         const token = authHeader.split(' ')[1];
-        const decode = jwt.verify(token, process.env.JWT_SECRET)
+        const decode = jwt.verify(token, process.env.ACCESS_TOKEN)
 
         const user = await User.findById(decode.id)
-        if(!user || !user.isActive){
+        if(!user){
             return res.status(401).json({
                 success: false,
                 message: "User Not Found"
@@ -25,10 +26,7 @@ const protect = async  (req, res, next) => {
         next();
 
     }catch(error){
-        res.status(401).json({
-            success: false,
-            message:"Token Invalid or Expire"
-        })
+        next(error)
     }
 }
 

@@ -1,44 +1,119 @@
 const User = require('../model/user.model')
-const {generateToken} = require('../utils/jwt')
+const { accessToken, refreshToken } = require('../utils/jwt')
 
-const registerUser = async ({name, email, password}) =>{
-    const existEmail = await User.findOne({email});
-    if(existEmail){
+const registerUser = async (data) => {
+
+    const existEmail = await User.findOne({ email: data.email });
+
+    if (existEmail) {
         const error = new Error('Email is Already Exist')
         error.statusCode = 400;
         throw error;
     }
 
-    const user = await User.create({name, email, password, role:'user'})
-    const token = await generateToken(user._id, user.role)
-    return {user, token}
+    const user = await User.create({
+        name: data.name,
+        email: data.email,
+        password: data.password,
+        role: "user"
+
+    })
+    // const token = await generateToken(user._id, user.role)
+    return { user }
+}
+const registerAuthor = async (data) => {
+
+    if (!data.name?.trim()) {
+        throw new Error("Name is required");
+    }
+
+    if (!data.email?.trim()) {
+        throw new Error("Email is required");
+    }
+
+    if (!data.password || data.password.length < 8) {
+        throw new Error("Password must be at least 8 characters");
+    }
+
+    if (!data.penName?.trim()) {
+        throw new Error("Pen name is required");
+    }
+
+    if (!data.phoneNumber?.trim()) {
+        throw new Error("Phone number is required");
+    }
+
+    if (!data.bio?.trim()) {
+        throw new Error("Bio is required");
+    }
+
+    const existEmail = await User.findOne({ email: data.email })
+    if (existEmail) {
+        const error = new Error('Email is Already Exist')
+        error.statusCode = 400;
+        throw error;
+    }
+
+    const author = await User.create({
+        name: data.name,
+        email: data.email,
+        password: data.password,
+        role: "author",
+        penName: data.penName,
+        phoneNumber: data.phoneNumber,
+        bio: data.bio
+
+    })
+    return {author};
+
 }
 
-const loginUser = async ({email, password})=>{
-    if(!email  || !password){
+const loginUser = async (data) => {
+    if (!data.email || !data.password) {
         const error = new Error("Email and Password is Require")
         error.statusCode = 400;
         throw error;
     }
 
-    const user = await User.findOne({email}).select("+password")
-    if(!user || !(await user.comparePassword(password))){
+    const user = await User.findOne({ email: data.email }).select("+password")
+    if (!user || !(await user.comparePassword(data.password))) {
         const error = new Error('Invalid email or password');
         error.statusCode = 401;
         throw error;
     }
 
-    if(!user.isActive){
-        const error = new Error("Your account has been suspended");
-        error.statusCode = 403;
+    
+
+    
+    await user.save({ validateBeforeSave: false })
+
+    const AccessToken = await accessToken(user._id, user.role);
+    const RefreshToken = await refreshToken(user._id);
+
+    return { user, AccessToken, RefreshToken  }
+
+}
+const loginAuthor = async (data) => {
+
+    if (!data.email || !data.password) {
+        const error = new Error("Email and Password is Require")
+        error.statusCode = 400;
         throw error;
     }
 
-    user.lastLogin = new Date();
-    await user.save({validateBeforeSave: false})
-    const token = await generateToken(user._id, user.role);
-    return {user, token}
+    const user = await User.findOne({ email: data.email }).select("+password")
+    if (!user || !(await user.comparePassword(data.password))) {
+        const error = new Error('Invalid email or password');
+        error.statusCode = 401;
+        throw error;
+    }
 
+    await user.save({ validateBeforeSave: false })
+
+    const AccessToken = await accessToken(user._id, user.role);
+    const RefreshToken = await refreshToken(user._id);
+
+    return { user, AccessToken, RefreshToken  }
 }
 
-module.exports = {registerUser, loginUser}
+module.exports = { registerUser, loginUser, registerAuthor, loginAuthor }

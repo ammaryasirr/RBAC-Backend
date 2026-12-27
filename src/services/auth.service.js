@@ -64,33 +64,40 @@ const registerAuthor = async (data) => {
         bio: data.bio
 
     })
-    return {author};
+    return { author };
 
 }
 
 const loginUser = async (data) => {
+
     if (!data.email || !data.password) {
         const error = new Error("Email and Password is Require")
         error.statusCode = 400;
         throw error;
     }
 
+
     const user = await User.findOne({ email: data.email }).select("+password")
+
+    if (user.role !== "user") {
+        const error = new Error("Access denied: Please use the Author/Admin login page");
+        error.statusCode = 403;
+        throw error;
+    }
+
+
     if (!user || !(await user.comparePassword(data.password))) {
         const error = new Error('Invalid email or password');
         error.statusCode = 401;
         throw error;
     }
 
-    
-
-    
     await user.save({ validateBeforeSave: false })
 
     const AccessToken = await accessToken(user._id, user.role);
     const RefreshToken = await refreshToken(user._id);
 
-    return { user, AccessToken, RefreshToken  }
+    return { user, AccessToken, RefreshToken }
 
 }
 const loginAuthor = async (data) => {
@@ -101,10 +108,17 @@ const loginAuthor = async (data) => {
         throw error;
     }
 
+
     const user = await User.findOne({ email: data.email }).select("+password")
     if (!user || !(await user.comparePassword(data.password))) {
         const error = new Error('Invalid email or password');
         error.statusCode = 401;
+        throw error;
+    }
+
+    if (user.role !== "author") {
+        const error = new Error("Access denied: Please use the User/Admin login page");
+        error.statusCode = 403;
         throw error;
     }
 
@@ -113,7 +127,18 @@ const loginAuthor = async (data) => {
     const AccessToken = await accessToken(user._id, user.role);
     const RefreshToken = await refreshToken(user._id);
 
-    return { user, AccessToken, RefreshToken  }
+    return { user, AccessToken, RefreshToken }
 }
 
-module.exports = { registerUser, loginUser, registerAuthor, loginAuthor }
+const adminLogin = async (data) => {
+
+    
+}
+
+module.exports = {
+    registerUser,
+    loginUser,
+    registerAuthor,
+    loginAuthor,
+    adminLogin
+}

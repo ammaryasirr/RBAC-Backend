@@ -131,8 +131,25 @@ const loginAuthor = async (data) => {
 }
 
 const adminLogin = async (data) => {
-
-    
+    if(!data.email || !data.password) {
+        const error = new Error("Email and Password is Require")
+        error.statusCode = 400;
+        throw error;
+    }
+    const user = await User.findOne({ email: data.email }).select("+password")
+    if (!user || !(await user.comparePassword(data.password))) {
+        const error = new Error('Invalid email or password');
+        error.statusCode = 401;
+        throw error;
+    }
+    if (user.role !== "admin") {
+        const error = new Error("Access denied: Please use the User/Author login page");
+        error.statusCode = 403;
+        throw error;
+    }
+    const AccessToken = await accessToken(user._id, user.role);
+    const RefreshToken = await refreshToken(user._id);
+    return { user, AccessToken, RefreshToken }
 }
 
 module.exports = {

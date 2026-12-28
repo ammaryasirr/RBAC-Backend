@@ -70,6 +70,26 @@ const controllerAuthorLogin = async (req, res, next) => {
     }
 }
 
+const controllerAdminLogin = async (req, res, next) => {
+    try {
+        const { user, AccessToken, RefreshToken } = await authService.adminLogin(req.body)
+        res.cookie("refreshToken", RefreshToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict",
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+            path: "/api/auth"
+        });
+        res.status(200).json({
+            success: true,
+            message: "Login SuccessFul",
+            user, AccessToken, RefreshToken
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
 const getMe = async (req, res) => {
     res.status(200).json({
         sucess: true,
@@ -81,6 +101,7 @@ module.exports = {
     controllerRegisterUser,
     controllerUserLogin,
     controllerAuthorLogin,
+    controllerAdminLogin,
     getMe,
     controllerRegisterAuthor
 }

@@ -11,10 +11,6 @@ const postSchema = new mongoose.Schema({
         ref: "user",
         required: true
     },
-    content: {
-        type: String,
-        default: null
-    },
     images: {
         type: [
             {
@@ -61,7 +57,7 @@ const postSchema = new mongoose.Schema({
 );
 
 postSchema.pre('save', function (next) {
-    if (!this.isModified('status') && this.status === 'published' && !this.publishedAt) {
+    if (this.isModified('status') && this.status === 'published' && !this.publishedAt) {
         this.publishedAt = new Date()
     }
     next()

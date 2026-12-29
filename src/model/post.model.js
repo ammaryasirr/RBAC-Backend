@@ -8,8 +8,8 @@ const postSchema = new mongoose.Schema({
     },
     author: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
-        require: true
+        ref: "user",
+        required: true
     },
     content: {
         type: String,
@@ -41,7 +41,7 @@ const postSchema = new mongoose.Schema({
         min: 0
     },
     commentCount: {
-        type: String,
+        type: Number,
         default: 0,
         min: 0
     },
@@ -58,10 +58,10 @@ const postSchema = new mongoose.Schema({
 }, {
     timestamps: true
 }
-)
+);
 
 postSchema.pre('save', function (next) {
-    if (!this.isModified('save') && this.status === 'published' && !this.publishedAt) {
+    if (!this.isModified('status') && this.status === 'published' && !this.publishedAt) {
         this.publishedAt = new Date()
     }
     next()
@@ -69,6 +69,6 @@ postSchema.pre('save', function (next) {
 postSchema.index({ author: 1, createdAt: -1 });
 postSchema.index({ status: 1, publishedAt: -1 });
 
-const postModel = mongoose.Model('post', postSchema)
+const postModel = mongoose.model('post', postSchema)
 
 module.exports = postModel

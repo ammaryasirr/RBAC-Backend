@@ -14,7 +14,7 @@ const uploadToCloudinary = (fileBuffer) => {
         stream.end(fileBuffer)
     })
 }
-const createpost = async (data, authorId, files = []) => {
+const createPost = async (data, authorId, files = []) => {
 
     let images = [];
 
@@ -35,4 +35,4 @@ const createpost = async (data, authorId, files = []) => {
 }
 
 
-module.exports = {createpost}
+module.exports = {createPost}

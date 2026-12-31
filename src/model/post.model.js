@@ -56,11 +56,11 @@ const postSchema = new mongoose.Schema({
 }
 );
 
-postSchema.pre('save', function (next) {
+postSchema.pre('save', function () {
     if (this.isModified('status') && this.status === 'published' && !this.publishedAt) {
         this.publishedAt = new Date()
     }
-    next()
+
 });
 postSchema.index({ author: 1, createdAt: -1 });
 postSchema.index({ status: 1, publishedAt: -1 });

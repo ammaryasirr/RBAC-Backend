@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs')
+const { ROLES } = require('../config/roles');
 
 const userSchema = new mongoose.Schema({
 
@@ -32,8 +33,8 @@ const userSchema = new mongoose.Schema({
     },
     role: {
         type: String,
-        enum: ["user", "author", 'admin'],
-        default: 'user'
+        enum: Object.values(ROLES),
+        default: ROLES.USER
     },
     bio: {
         type: String,
@@ -43,7 +44,23 @@ const userSchema = new mongoose.Schema({
     phoneNumber: {
         type: String,
         default: null
-    }
+    },
+    isActive: {
+        type: Boolean,
+        default: true,
+    },
+    avatar: {
+        url: { type: String, default: null },
+        publicId: { type: String, default: null },
+    },
+    isVerified: {
+        type: Boolean,
+        default: false,
+    },
+    lastLoginAt: {
+        type: Date,
+        default: null,
+    },
 
 },
     {

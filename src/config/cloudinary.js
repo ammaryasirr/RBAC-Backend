@@ -5,5 +5,11 @@ cloudinary.config({
     api_key:process.env.CLOUDINARY_API_KEY,
     api_secret:process.env.CLOUDINARY_API_SECRET
 })
+console.log('Cloudinary Config:', {
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret_loaded: Boolean(process.env.CLOUDINARY_API_SECRET),
+  api_secret_length: process.env.CLOUDINARY_API_SECRET?.length,
+});
 
 module.exports = cloudinary

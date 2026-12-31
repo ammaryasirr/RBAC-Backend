@@ -2,7 +2,7 @@ const authService = require('../services/auth.service')
 
 const controllerRegisterUser = async (req, res, next) => {
     try {
-        const { user } = await authService.registerUser(req.body);
+        const { user } = await authService.registerUser(req.body, req.file);
         res.status(201).json({
             success: true,
             message: "User Registered Successful",
@@ -16,7 +16,7 @@ const controllerRegisterUser = async (req, res, next) => {
 }
 const controllerRegisterAuthor = async (req, res, next) => {
     try {
-        const { author } = await authService.registerAuthor(req.body);
+        const { author } = await authService.registerAuthor(req.body, req.file);
         res.status(201).json({
             success: true,
             message: "Author Registered Successful",

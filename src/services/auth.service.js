@@ -1,7 +1,9 @@
 const User = require('../model/user.model')
 const { accessToken, refreshToken } = require('../utils/jwt')
+const {ROLES} = require('../config/roles')
+const {uploadToCloudinary} = require('../utils/cloudinary.util')
 
-const registerUser = async (data) => {
+const registerUser = async (data, file = null) => {
 
     const existEmail = await User.findOne({ email: data.email });
 
@@ -11,17 +13,28 @@ const registerUser = async (data) => {
         throw error;
     }
 
+    let avatar = { url: null, publicId: null }
+
+    if (file) {
+        avatar = await uploadToCloudinary(file.buffer, {
+            folder: 'storystack/avatars',
+            transformation: [{ width: 400, height: 400, crop: 'fill', gravity: 'face' }],
+        });
+    }
+
+
     const user = await User.create({
         name: data.name,
         email: data.email,
         password: data.password,
-        role: "user"
+        avatar,
+        role: ROLES.USER
 
     })
     // const token = await generateToken(user._id, user.role)
     return { user }
 }
-const registerAuthor = async (data) => {
+const registerAuthor = async (data, file = null) => {
 
     if (!data.name?.trim()) {
         throw new Error("Name is required");
@@ -54,14 +67,23 @@ const registerAuthor = async (data) => {
         throw error;
     }
 
+    let avatar = {url: null, publicId: null}
+    if(file){
+        avatar = await uploadToCloudinary(file.buffer,{
+            folder: 'storyStack/author/avatar',
+            transformation:[{width:400, height:400, crop: 'fill', gravity: 'face'}]
+        })
+    }
+
     const author = await User.create({
         name: data.name,
         email: data.email,
         password: data.password,
-        role: "author",
+        role: ROLES.AUTHOR,
         penName: data.penName,
         phoneNumber: data.phoneNumber,
-        bio: data.bio
+        bio: data.bio,
+        avatar
 
     })
     return { author };
@@ -131,7 +153,7 @@ const loginAuthor = async (data) => {
 }
 
 const adminLogin = async (data) => {
-    if(!data.email || !data.password) {
+    if (!data.email || !data.password) {
         const error = new Error("Email and Password is Require")
         error.statusCode = 400;
         throw error;

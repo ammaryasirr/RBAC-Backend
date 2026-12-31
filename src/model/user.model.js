@@ -10,8 +10,6 @@ const userSchema = new mongoose.Schema({
         trim: true,
         minlength: [2, 'Name should be Atleast 2 Letter'],
         maxlength: [15, 'Name Cannot exceed 15 Letter'],
-
-
     },
     penName: {
         type: String,
@@ -42,7 +40,7 @@ const userSchema = new mongoose.Schema({
         default: null
     },
     phoneNumber: {
-        type: String,
+        type: String, 
         default: null
     },
     isActive: {
@@ -82,7 +80,7 @@ userSchema.methods.toJSON = function () {
     const user = this.toObject()
     delete user.password;
     delete user.__v;
-    return user
+    return user;
 }
 
 const userModel = mongoose.model('User', userSchema);
